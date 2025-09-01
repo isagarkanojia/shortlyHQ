@@ -1,0 +1,20 @@
+spring:
+  application:
+    name: shortie
+  
+  cassandra:
+    contact-points: ${SPRING_CASSANDRA_CONTACT_POINTS:localhost:9042}
+    keyspace-name: ${SPRING_CASSANDRA_KEYSPACE_NAME:urlshortener}
+    local-datacenter: ${SPRING_CASSANDRA_LOCAL_DATACENTER:datacenter1}
+    port: ${SPRING_CASSANDRA_PORT:9042}
+
+server:
+  port: 2000
+
+# Logging configuration
+logging:
+  level:
+    com.url.shortie: DEBUG
+    org.springframework.data.cassandra: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"

@@ -1,7 +1,6 @@
-version: '3.8'
 services:
   cassandra:
-    image: cassandra:4.1
+    image: cassandra:5.0
     container_name: cassandra
     ports:
       - "9042:9042"
@@ -12,11 +11,32 @@ services:
     volumes:
       - cassandra_data:/var/lib/cassandra
     networks:
-      - cassandra-network
+      - app-network
+    healthcheck:
+      test: ["CMD-SHELL", "cqlsh -e 'describe keyspaces' || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  shortie-app:
+    build: .
+    container_name: shortie-app
+    ports:
+      - "2000:2000"
+    depends_on:
+      cassandra:
+        condition: service_healthy
+    environment:
+      - SPRING_CASSANDRA_CONTACT_POINTS=cassandra:9042
+      - SPRING_CASSANDRA_KEYSPACE_NAME=urlshortener
+      - SPRING_CASSANDRA_LOCAL_DATACENTER=datacenter1
+      - SPRING_CASSANDRA_PORT=9042
+    networks:
+      - app-network
 
 volumes:
   cassandra_data:
 
 networks:
-  cassandra-network:
+  app-network:
     driver: bridge

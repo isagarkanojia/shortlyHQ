@@ -1,5 +1,6 @@
 package com.url.shortie.entity;
 
+import org.springframework.data.cassandra.core.mapping.Column;
 import org.springframework.data.cassandra.core.mapping.PrimaryKey;
 import org.springframework.data.cassandra.core.mapping.Table;
 
@@ -9,9 +10,13 @@ import java.time.LocalDateTime;
 public class UrlEntity {
     
     @PrimaryKey
+    @Column("short_code")
     private String shortCode;
     
+    @Column("original_url")
     private String originalUrl;
+    
+    @Column("created_at")
     private LocalDateTime createdAt;
     
     // Default constructor
