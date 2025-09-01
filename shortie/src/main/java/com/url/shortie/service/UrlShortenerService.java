@@ -1,16 +1,22 @@
 package com.url.shortie.service;
 
 import com.url.shortie.dto.UrlShortenResponse;
+import com.url.shortie.entity.UrlEntity;
+import com.url.shortie.repository.UrlRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.time.LocalDateTime;
+
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
 public class UrlShortenerService {
     
-    private final Map<String, String> urlMap = new HashMap<>();
+    @Autowired
+    private UrlRepository urlRepository;
+    
     private static final String CHARACTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
     private static final int SHORT_CODE_LENGTH = 7; // Increased to 7 for better collision resistance
     
@@ -28,8 +34,9 @@ public class UrlShortenerService {
         // Generate unique short code
         String shortCode = generateUniqueShortCode();
         
-        // Store the mapping
-        urlMap.put(shortCode, originalUrl);
+        // Store the mapping in Cassandra
+        UrlEntity urlEntity = new UrlEntity(shortCode, originalUrl, LocalDateTime.now());
+        urlRepository.save(urlEntity);
         
         // Create shortened URL (you can customize the base URL)
         String shortenedUrl = "http://localhost:2000/" + shortCode;
@@ -38,7 +45,8 @@ public class UrlShortenerService {
     }
     
     public String getOriginalUrl(String shortCode) {
-        return urlMap.get(shortCode);
+        Optional<UrlEntity> urlEntity = urlRepository.findByShortCode(shortCode);
+        return urlEntity.map(UrlEntity::getOriginalUrl).orElse(null);
     }
     
     private String generateUniqueShortCode() {
@@ -53,7 +61,7 @@ public class UrlShortenerService {
             if (attempts > maxAttempts) {
                 throw new RuntimeException("Unable to generate unique short code after " + maxAttempts + " attempts");
             }
-        } while (urlMap.containsKey(shortCode));
+        } while (urlRepository.existsById(shortCode));
         
         return shortCode;
     }
