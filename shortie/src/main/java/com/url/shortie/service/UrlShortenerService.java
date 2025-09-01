@@ -5,12 +5,13 @@ import com.url.shortie.entity.UrlEntity;
 import com.url.shortie.repository.UrlRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
-
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.TimeUnit;
 
 @Service
 public class UrlShortenerService {
@@ -18,8 +19,14 @@ public class UrlShortenerService {
     @Autowired
     private UrlRepository urlRepository;
     
+    @Autowired
+    private RedisTemplate<String, String> redisTemplate;
+    
     @Value("${shortie.base-url}")
     private String baseUrl;
+    
+    private static final String CACHE_PREFIX = "url:";
+    private static final int CACHE_TTL_MINUTES = 10;
     
     private static final String CHARACTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
     private static final int SHORT_CODE_LENGTH = 7; // Increased to 7 for better collision resistance
@@ -49,8 +56,32 @@ public class UrlShortenerService {
     }
     
     public String getOriginalUrl(String shortCode) {
+        // Check cache first
+        String cacheKey = CACHE_PREFIX + shortCode;
+        String cachedUrl = redisTemplate.opsForValue().get(cacheKey);
+        
+        if (cachedUrl != null) {
+            return cachedUrl;
+        }
+        
+        // If not in cache, query database
         Optional<UrlEntity> urlEntity = urlRepository.findByShortCode(shortCode);
-        return urlEntity.map(UrlEntity::getOriginalUrl).orElse(null);
+        if (urlEntity.isPresent()) {
+            String originalUrl = urlEntity.get().getOriginalUrl();
+            // Cache the result
+            redisTemplate.opsForValue().set(cacheKey, originalUrl, CACHE_TTL_MINUTES, TimeUnit.MINUTES);
+            return originalUrl;
+        }
+        
+        return null;
+    }
+    
+
+    
+    public void evictUrlCache(String shortCode) {
+        // Remove from cache
+        String cacheKey = CACHE_PREFIX + shortCode;
+        redisTemplate.delete(cacheKey);
     }
     
     private String generateUniqueShortCode() {

@@ -29,16 +29,5 @@ public class UrlController {
         }
     }
     
-    @GetMapping("/info/{shortCode}")
-    public ResponseEntity<UrlShortenResponse> getUrlInfo(@PathVariable String shortCode) {
-        String originalUrl = urlShortenerService.getOriginalUrl(shortCode);
-        
-        if (originalUrl != null) {
-            String shortenedUrl = baseUrl + "/" + shortCode;
-            UrlShortenResponse response = new UrlShortenResponse(originalUrl, shortenedUrl, shortCode);
-            return ResponseEntity.ok(response);
-        } else {
-            return ResponseEntity.notFound().build();
-        }
-    }
+
 }

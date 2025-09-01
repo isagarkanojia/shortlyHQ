@@ -2,373 +2,164 @@
 
 A modern, scalable URL shortener built with Spring Boot and Apache Cassandra.
 
-## 🏗️ Architecture
-
-### Core Components
-- **API Layer** → Accepts long URL, returns short code
-- **Encoding Service** → Generates unique IDs using UUID + Base62
-- **Database** → Cassandra maps short code → original URL
-- **Redirect Service** → Fast lookup + HTTP redirect
-
-### Technology Stack
-- **Backend**: Spring Boot 3.5.5
-- **Database**: Apache Cassandra 5.0
-- **Containerization**: Docker & Docker Compose
-- **Language**: Java 17
-
 ## 🚀 Quick Start
 
 ### Prerequisites
 - Docker & Docker Compose
 - Java 17+ (for local development)
 - Maven 3.9+
+- `jq` (optional, for JSON formatting in scripts)
 
-### 1. Start Everything with Docker
+### Start the Application
 ```bash
 # Clone and navigate to project
 cd shortie
 
-# Start all services (Cassandra + App)
-docker-compose up --build
+# Start everything with automated setup
+./scripts/start.sh
 
-# The app will be available at http://localhost:2000
+# The script will:
+# - Build and start containers
+# - Wait for Cassandra to be ready
+# - Set up database schema
+# - Test health endpoints
+# - Show you the status
 ```
 
-### 2. Manual Setup (Alternative)
+### Test the Application
 ```bash
-# Start only Cassandra
-docker-compose up cassandra -d
+# Run comprehensive test suite
+./scripts/test.sh
 
-# Wait for Cassandra to be ready (30-60 seconds)
-docker exec -it cassandra cqlsh -e "describe keyspaces"
-
-# Setup database schema
-docker exec -it cassandra cqlsh -f /dev/stdin < setup-cassandra.sql
-
-# Start Spring Boot app
-mvn spring-boot:run
+# Check health status
+./scripts/health-check.sh
 ```
 
-## 📊 Database Schema
+## 📋 Available Endpoints
 
-### Keyspace: `urlshortener`
-```sql
-CREATE KEYSPACE urlshortener 
-WITH replication = {
-    'class': 'SimpleStrategy', 
-    'replication_factor': 1
-};
+| Endpoint | Purpose | Description |
+|----------|---------|-------------|
+| `GET /health` | Simple health check | Application status without database check |
+| `GET /health/db` | Database health check | Application + Cassandra connectivity |
+| `GET /health/redis` | Redis health check | Redis cache connectivity |
+| `GET /health/comprehensive` | Comprehensive health check | All systems (app, DB, Redis) |
+| `POST /api/url/shorten` | Shorten URL | Create short URL from long URL |
+| `GET /{shortCode}` | Redirect | Redirect to original URL |
+| `GET /api/url/info/{shortCode}` | URL info | Get URL information |
+
+## 📁 Project Structure
+
 ```
-
-### Table: `urls`
-```sql
-CREATE TABLE urls (
-    short_code TEXT PRIMARY KEY,        -- 7-character short code
-    original_url TEXT,                  -- Full original URL
-    created_at TIMESTAMP,               -- Creation timestamp
-    access_count COUNTER                -- Access counter for analytics
-);
+shortie/
+├── docs/                    # Documentation
+│   ├── README.md           # Detailed documentation
+│   └── HELP.md             # Spring Boot help
+├── scripts/                # Automation scripts
+│   ├── start.sh            # Startup script
+│   ├── test.sh             # Test suite
+│   └── health-check.sh     # Health monitoring
+├── src/                    # Source code
+│   ├── main/java/          # Java source
+│   └── main/resources/     # Configuration
+├── docker-compose.yml      # Docker services
+├── Dockerfile             # Application container
+└── setup-cassandra.sql    # Database schema
 ```
-
-### Materialized View: `urls_by_date`
-```sql
-CREATE MATERIALIZED VIEW urls_by_date AS
-    SELECT short_code, original_url, created_at
-    FROM urls
-    WHERE created_at IS NOT NULL
-    PRIMARY KEY (created_at, short_code);
-```
-
-## 🔌 API Endpoints
-
-### Shorten URL
-```bash
-POST /api/url/shorten
-Content-Type: application/json
-
-{
-  "originalUrl": "https://www.google.com"
-}
-
-# Response
-{
-  "originalUrl": "https://www.google.com",
-  "shortenedUrl": "http://localhost:2000/abc1234",
-  "shortCode": "abc1234"
-}
-```
-
-### Redirect to Original URL
-```bash
-GET /{shortCode}
-
-# Response: HTTP 302 Redirect to original URL
-```
-
-### Get URL Information
-```bash
-GET /api/url/info/{shortCode}
-
-# Response
-{
-  "originalUrl": "https://www.google.com",
-  "shortenedUrl": "http://localhost:2000/abc1234",
-  "shortCode": "abc1234"
-}
-```
-
-## ⚙️ Configuration
-
-### Application Configuration (`application.yml`)
-```yaml
-spring:
-  cassandra:
-    contact-points: ${SPRING_CASSANDRA_CONTACT_POINTS:localhost:9042}
-    keyspace-name: ${SPRING_CASSANDRA_KEYSPACE_NAME:urlshortener}
-    local-datacenter: ${SPRING_CASSANDRA_LOCAL_DATACENTER:datacenter1}
-    port: ${SPRING_CASSANDRA_PORT:9042}
-
-server:
-  port: 2000
-
-# URL Shortener Configuration
-shortie:
-  base-url: ${SHORTIE_BASE_URL:http://localhost:2000}
-```
-
-### Environment Variables
-- `SHORTIE_BASE_URL`: Base URL for shortened links (default: http://localhost:2000)
-- `SPRING_CASSANDRA_CONTACT_POINTS`: Cassandra contact points
-- `SPRING_CASSANDRA_KEYSPACE_NAME`: Cassandra keyspace name
-- `SPRING_CASSANDRA_LOCAL_DATACENTER`: Cassandra datacenter
-
-### Domain Configuration Examples
-```bash
-# Development (localhost)
-SHORTIE_BASE_URL=http://localhost:2000
-
-# Free hosting options (you need to deploy your app to these first)
-SHORTIE_BASE_URL=https://yourusername.github.io        # GitHub Pages
-SHORTIE_BASE_URL=https://your-app.netlify.app          # Netlify
-SHORTIE_BASE_URL=https://your-app.railway.app          # Railway
-SHORTIE_BASE_URL=https://your-app.herokuapp.com        # Heroku
-
-# Custom domain (only if you own the domain)
-SHORTIE_BASE_URL=https://short.yourdomain.com          # Your own domain
-```
-
-**⚠️ Important**: Only use domains you own or have deployed your app to. Using domains you don't control will create broken links.
-
-### Docker Compose Services
-- **cassandra**: Apache Cassandra 5.0 with health checks
-- **shortie-app**: Spring Boot application with auto-dependency management
 
 ## 🧪 Testing
 
-### Test URL Shortening
+### Quick Tests
 ```bash
-# Start with default localhost configuration
-docker-compose up -d
+# Test health endpoints
+curl http://localhost:2000/health | jq .
+curl http://localhost:2000/health/db | jq .
+curl http://localhost:2000/health/redis | jq .
+curl http://localhost:2000/health/comprehensive | jq .
 
-# Shorten a URL
+# Test URL shortening
 curl -X POST http://localhost:2000/api/url/shorten \
   -H "Content-Type: application/json" \
   -d '{"originalUrl": "https://www.google.com"}'
-
-# Response will show: "shortenedUrl": "http://localhost:2000/ABC123"
-
-# Test redirect
-curl -I http://localhost:2000/ABC123
-
-# Get URL info
-curl http://localhost:2000/api/url/info/ABC123
 ```
 
-### Test with Custom Base URL
+### Comprehensive Testing
 ```bash
-# Stop current containers
-docker-compose down
+# Run full test suite
+./scripts/test.sh
 
-# Start with custom base URL (for testing purposes)
-SHORTIE_BASE_URL=http://localhost:2000 docker-compose up -d
-
-# Test the API - shortened URLs will use the custom base URL
-curl -X POST http://localhost:2000/api/url/shorten \
-  -H "Content-Type: application/json" \
-  -d '{"originalUrl": "https://www.github.com"}'
-
-# Response will show: "shortenedUrl": "http://localhost:2000/DEF456"
+# Health monitoring
+./scripts/health-check.sh
 ```
 
-### Database Verification
+## 🔍 Monitoring
+
+### Health Checks
+- **Simple Health**: `GET /health` - Application status
+- **Database Health**: `GET /health/db` - Database connectivity
+- **Redis Health**: `GET /health/redis` - Redis cache connectivity
+- **Comprehensive Health**: `GET /health/comprehensive` - All systems
+- **Monitoring Script**: `./scripts/health-check.sh`
+
+### Logs
 ```bash
-# Connect to Cassandra
-docker exec -it cassandra cqlsh
+# View application logs
+docker-compose logs -f shortie-app
 
-# Check data
-USE urlshortener;
-SELECT * FROM urls;
+# View all logs
+docker-compose logs -f
 ```
 
-## 📈 Performance & Scaling
-
-### Current Performance
-- **Read Latency**: 2-5ms (Cassandra)
-- **Write Latency**: 2-5ms (Cassandra)
-- **Throughput**: 10K-50K operations/sec per node
-
-### Scaling Strategy
-- **Horizontal Scaling**: Add more Cassandra nodes
-- **Linear Performance**: 3 nodes = 3x capacity
-- **Geographic Distribution**: Multi-datacenter support
-- **Cost Scaling**: $50-200/month for 10M URLs
-
-## 🔧 Development
-
-### Project Structure
-```
-src/main/java/com/url/shortie/
-├── controller/
-│   ├── UrlController.java      # API endpoints
-│   └── RedirectController.java # Redirect handling
-├── dto/
-│   ├── UrlShortenRequest.java  # Request DTO
-│   └── UrlShortenResponse.java # Response DTO
-├── entity/
-│   └── UrlEntity.java          # Cassandra entity
-├── repository/
-│   └── UrlRepository.java      # Data access layer
-├── service/
-│   └── UrlShortenerService.java # Business logic
-└── ShortieApplication.java     # Main application
-```
-
-### Key Features
-- **UUID-based encoding** for collision resistance
-- **Base62 encoding** for URL-safe short codes
-- **Automatic protocol addition** (http:// if missing)
-- **Collision detection** with retry mechanism
-- **Comprehensive error handling**
-
-## 🐳 Docker Commands
-
+### Rebuilding
 ```bash
-# Start all services
-docker-compose up --build
-
-# Start in background
+# Rebuild with no cache (recommended)
+docker-compose build --no-cache
 docker-compose up -d
 
-# View logs
-docker-compose logs -f
+# Or use the start script which includes no-cache
+./scripts/start.sh
+```
 
-# Stop services
+## 🛑 Stop the Application
+```bash
+# Stop containers
 docker-compose down
 
-# Rebuild and restart
-docker-compose up --build --force-recreate
-
-# Clean up volumes
+# Stop and remove volumes
 docker-compose down -v
 ```
 
-## 🔍 Monitoring & Debugging
+## 📚 Documentation
 
-### Application Logs
-```bash
-# View app logs
-docker-compose logs shortie-app
+- **[Complete Documentation](docs/README.md)** - Detailed setup, API, and deployment guide
+- **[Spring Boot Help](docs/HELP.md)** - Spring Boot specific documentation
 
-# View Cassandra logs
-docker-compose logs cassandra
+## 🏗️ Technology Stack
 
-# Follow logs in real-time
-docker-compose logs -f
-```
+- **Backend**: Spring Boot 3.5.5
+- **Database**: Apache Cassandra 5.0
+- **Cache**: Redis 7
+- **Containerization**: Docker & Docker Compose
+- **Language**: Java 17
 
-### Database Monitoring
-```bash
-# Check Cassandra status
-docker exec -it cassandra nodetool status
+## 📈 Features
 
-# Check keyspace info
-docker exec -it cassandra cqlsh -e "describe keyspaces"
+- ✅ **Health Monitoring** - Application, database, and Redis health checks
+- ✅ **URL Shortening** - Create short URLs from long URLs
+- ✅ **Fast Redirects** - HTTP 302 redirects to original URLs
+- ✅ **Database Integration** - Cassandra for scalability
+- ✅ **Redis Caching** - Fast URL lookups with Redis cache
+- ✅ **Docker Support** - Easy deployment with Docker Compose
+- ✅ **Automated Testing** - Comprehensive test suite
+- ✅ **Monitoring Scripts** - Health check and monitoring tools
 
-# Monitor performance
-docker exec -it cassandra nodetool tpstats
-```
+## 🚀 Production Ready
 
-## 🚀 Deployment Options
+This application includes:
+- Health endpoints for monitoring
+- Database connectivity checks
+- Comprehensive error handling
+- Docker containerization
+- Automated testing
+- Monitoring scripts
 
-### Free Hosting Services
-
-#### **Railway (Recommended)**
-```bash
-# 1. Push your code to GitHub
-git push origin main
-
-# 2. Connect Railway to your GitHub repo
-# 3. Set environment variables in Railway dashboard:
-#    - SHORTIE_BASE_URL=https://your-app.railway.app
-#    - SPRING_CASSANDRA_CONTACT_POINTS=your-cassandra-host:9042
-#    - SPRING_CASSANDRA_KEYSPACE_NAME=urlshortener
-#    - SPRING_CASSANDRA_LOCAL_DATACENTER=datacenter1
-```
-
-#### **Heroku**
-```bash
-# 1. Create Procfile
-echo "web: java -jar target/shortie-0.0.1-SNAPSHOT.jar" > Procfile
-
-# 2. Deploy
-git push heroku main
-
-# 3. Set environment variables
-heroku config:set SHORTIE_BASE_URL=https://your-app.herokuapp.com
-```
-
-#### **DigitalOcean App Platform**
-```bash
-# 1. Connect GitHub repository
-# 2. Set environment variables in dashboard
-# 3. Deploy automatically on git push
-```
-
-### Custom Domain Setup
-```bash
-# 1. Buy a domain (e.g., myshorturl.com)
-# 2. Deploy your app to hosting service
-# 3. Configure DNS to point to your app
-# 4. Set environment variable:
-SHORTIE_BASE_URL=https://myshorturl.com
-```
-
-## 🚀 Production Considerations
-
-### Security
-- Add authentication/authorization
-- Rate limiting for API endpoints
-- Input validation and sanitization
-- HTTPS/TLS encryption
-
-### Performance
-- Add Redis caching layer
-- Connection pooling optimization
-- Load balancing
-- CDN integration
-
-### Monitoring
-- Application metrics (Micrometer)
-- Database monitoring
-- Health checks
-- Alerting system
-
-### Backup & Recovery
-- Automated backups
-- Point-in-time recovery
-- Disaster recovery plan
-- Data replication strategy
-
-## 📝 License
-
-This project is licensed under the MIT License.
+Perfect for production deployment with proper monitoring and health checks!

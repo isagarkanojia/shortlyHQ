@@ -18,6 +18,21 @@ services:
       timeout: 10s
       retries: 5
 
+  redis:
+    image: redis:7-alpine
+    container_name: redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - app-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
   shortie-app:
     build: .
     container_name: shortie-app
@@ -26,17 +41,22 @@ services:
     depends_on:
       cassandra:
         condition: service_healthy
+      redis:
+        condition: service_healthy
     environment:
       - SPRING_CASSANDRA_CONTACT_POINTS=cassandra:9042
       - SPRING_CASSANDRA_KEYSPACE_NAME=urlshortener
       - SPRING_CASSANDRA_LOCAL_DATACENTER=datacenter1
       - SPRING_CASSANDRA_PORT=9042
+      - SPRING_DATA_REDIS_HOST=redis
+      - SPRING_DATA_REDIS_PORT=6379
       - SHORTIE_BASE_URL=${SHORTIE_BASE_URL:-http://localhost:2000}
     networks:
       - app-network
 
 volumes:
   cassandra_data:
+  redis_data:
 
 networks:
   app-network:
