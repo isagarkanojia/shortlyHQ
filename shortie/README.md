@@ -1,4 +1,4 @@
-# URL Shortener with Cassandra
+# short.ly - URL Shortener with Cassandra
 
 A modern, scalable URL shortener built with Spring Boot and Apache Cassandra.
 
@@ -161,7 +161,7 @@ SHORTIE_BASE_URL=https://short.yourdomain.com          # Your own domain
 
 ### Docker Compose Services
 - **cassandra**: Apache Cassandra 5.0 with health checks
-- **shortie-app**: Spring Boot application with auto-dependency management
+- **shortly-app**: Spring Boot application with auto-dependency management
 
 ## 🧪 Testing
 

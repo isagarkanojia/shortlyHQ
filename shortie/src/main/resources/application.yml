@@ -1,6 +1,6 @@
 spring:
   application:
-    name: shortie
+    name: short.ly
   
   cassandra:
     contact-points: ${SPRING_CASSANDRA_CONTACT_POINTS:localhost:9042}

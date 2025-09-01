@@ -18,9 +18,9 @@ services:
       timeout: 10s
       retries: 5
 
-  shortie-app:
+  shortly-app:
     build: .
-    container_name: shortie-app
+    container_name: shortly-app
     ports:
       - "2000:2000"
     depends_on:

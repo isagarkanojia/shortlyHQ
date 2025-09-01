@@ -9,10 +9,10 @@
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 	<groupId>com.url</groupId>
-	<artifactId>shortie</artifactId>
+	<artifactId>short.ly</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name>shortie</name>
-	<description>Demo project for Spring Boot</description>
+	<name>short.ly</name>
+	<description>URL Shortener with Cassandra</description>
 	<url/>
 	<licenses>
 		<license/>
