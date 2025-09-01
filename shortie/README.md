@@ -131,6 +131,8 @@ docker-compose down -v
 ## 📚 Documentation
 
 - **[Complete Documentation](docs/README.md)** - Detailed setup, API, and deployment guide
+- **[Database Access Guide](docs/DATABASE_ACCESS.md)** - How to access Cassandra and Redis
+- **[Pending Issues](docs/PENDING_ISSUES.md)** - Current issues and TODO items
 - **[Spring Boot Help](docs/HELP.md)** - Spring Boot specific documentation
 
 ## 🏗️ Technology Stack
