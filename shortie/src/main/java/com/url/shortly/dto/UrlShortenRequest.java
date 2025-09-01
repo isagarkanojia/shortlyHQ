@@ -1,4 +1,4 @@
-package com.url.shortie.dto;
+package com.url.shortly.dto;
 
 public class UrlShortenRequest {
     private String originalUrl;

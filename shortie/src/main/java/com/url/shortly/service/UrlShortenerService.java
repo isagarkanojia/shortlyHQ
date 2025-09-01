@@ -1,8 +1,8 @@
-package com.url.shortie.service;
+package com.url.shortly.service;
 
-import com.url.shortie.dto.UrlShortenResponse;
-import com.url.shortie.entity.UrlEntity;
-import com.url.shortie.repository.UrlRepository;
+import com.url.shortly.dto.UrlShortenResponse;
+import com.url.shortly.entity.UrlEntity;
+import com.url.shortly.repository.UrlRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;

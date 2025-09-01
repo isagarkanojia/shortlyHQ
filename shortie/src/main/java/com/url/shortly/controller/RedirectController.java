@@ -1,6 +1,6 @@
-package com.url.shortie.controller;
+package com.url.shortly.controller;
 
-import com.url.shortie.service.UrlShortenerService;
+import com.url.shortly.service.UrlShortenerService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;

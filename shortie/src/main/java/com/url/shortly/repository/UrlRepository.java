@@ -1,6 +1,6 @@
-package com.url.shortie.repository;
+package com.url.shortly.repository;
 
-import com.url.shortie.entity.UrlEntity;
+import com.url.shortly.entity.UrlEntity;
 import org.springframework.data.cassandra.repository.CassandraRepository;
 import org.springframework.stereotype.Repository;
 

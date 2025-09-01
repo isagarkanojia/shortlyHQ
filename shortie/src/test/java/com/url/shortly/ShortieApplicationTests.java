@@ -1,4 +1,4 @@
-package com.url.shortie;
+package com.url.shortly;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;

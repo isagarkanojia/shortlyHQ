@@ -1,4 +1,4 @@
-package com.url.shortie;
+package com.url.shortly;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

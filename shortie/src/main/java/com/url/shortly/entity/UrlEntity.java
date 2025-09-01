@@ -1,4 +1,4 @@
-package com.url.shortie.entity;
+package com.url.shortly.entity;
 
 import org.springframework.data.cassandra.core.mapping.Column;
 import org.springframework.data.cassandra.core.mapping.PrimaryKey;
