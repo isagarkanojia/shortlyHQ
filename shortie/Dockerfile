@@ -19,7 +19,7 @@ FROM openjdk:17-jdk-slim
 WORKDIR /app
 
 # Copy built jar from build stage
-COPY --from=build /app/target/shortie-0.0.1-SNAPSHOT.jar app.jar
+COPY --from=build /app/target/short.ly-0.0.1-SNAPSHOT.jar app.jar
 
 # Expose port
 EXPOSE 2000
