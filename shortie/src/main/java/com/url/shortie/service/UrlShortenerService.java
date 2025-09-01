@@ -4,6 +4,7 @@ import com.url.shortie.dto.UrlShortenResponse;
 import com.url.shortie.entity.UrlEntity;
 import com.url.shortie.repository.UrlRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -16,6 +17,9 @@ public class UrlShortenerService {
     
     @Autowired
     private UrlRepository urlRepository;
+    
+    @Value("${shortie.base-url}")
+    private String baseUrl;
     
     private static final String CHARACTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
     private static final int SHORT_CODE_LENGTH = 7; // Increased to 7 for better collision resistance
@@ -38,8 +42,8 @@ public class UrlShortenerService {
         UrlEntity urlEntity = new UrlEntity(shortCode, originalUrl, LocalDateTime.now());
         urlRepository.save(urlEntity);
         
-        // Create shortened URL (you can customize the base URL)
-        String shortenedUrl = "http://localhost:2000/" + shortCode;
+        // Create shortened URL using configurable base URL
+        String shortenedUrl = baseUrl + "/" + shortCode;
         
         return new UrlShortenResponse(originalUrl, shortenedUrl, shortCode);
     }

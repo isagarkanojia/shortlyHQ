@@ -31,6 +31,7 @@ services:
       - SPRING_CASSANDRA_KEYSPACE_NAME=urlshortener
       - SPRING_CASSANDRA_LOCAL_DATACENTER=datacenter1
       - SPRING_CASSANDRA_PORT=9042
+      - SHORTIE_BASE_URL=${SHORTIE_BASE_URL:-http://localhost:2000}
     networks:
       - app-network
 

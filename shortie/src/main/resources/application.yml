@@ -11,6 +11,10 @@ spring:
 server:
   port: 2000
 
+# URL Shortener Configuration
+shortie:
+  base-url: ${SHORTIE_BASE_URL:http://localhost:2000}
+
 # Logging configuration
 logging:
   level:

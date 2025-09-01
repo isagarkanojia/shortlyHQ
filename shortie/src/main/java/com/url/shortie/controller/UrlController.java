@@ -4,6 +4,7 @@ import com.url.shortie.dto.UrlShortenRequest;
 import com.url.shortie.dto.UrlShortenResponse;
 import com.url.shortie.service.UrlShortenerService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -14,6 +15,9 @@ public class UrlController {
     
     @Autowired
     private UrlShortenerService urlShortenerService;
+    
+    @Value("${shortie.base-url}")
+    private String baseUrl;
     
     @PostMapping("/shorten")
     public ResponseEntity<UrlShortenResponse> shortenUrl(@RequestBody UrlShortenRequest request) {
@@ -30,7 +34,7 @@ public class UrlController {
         String originalUrl = urlShortenerService.getOriginalUrl(shortCode);
         
         if (originalUrl != null) {
-            String shortenedUrl = "http://localhost:2000/" + shortCode;
+            String shortenedUrl = baseUrl + "/" + shortCode;
             UrlShortenResponse response = new UrlShortenResponse(originalUrl, shortenedUrl, shortCode);
             return ResponseEntity.ok(response);
         } else {
