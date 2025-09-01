@@ -122,27 +122,42 @@ GET /api/url/info/{shortCode}
 ### Application Configuration (`application.yml`)
 ```yaml
 spring:
-  data:
-    cassandra:
-      contact-points: localhost:9042
-      keyspace-name: urlshortener
-      local-datacenter: datacenter1
-      # Modern connection settings
-      request:
-        timeout: 20s
-        consistency: local_one
-      connection:
-        connect-timeout: 20s
-        init-query-timeout: 20s
-      pool:
-        max-requests-per-connection: 1024
-        max-queue-size: 256
-        heartbeat-interval: 30s
-        idle-timeout: 120s
+  cassandra:
+    contact-points: ${SPRING_CASSANDRA_CONTACT_POINTS:localhost:9042}
+    keyspace-name: ${SPRING_CASSANDRA_KEYSPACE_NAME:urlshortener}
+    local-datacenter: ${SPRING_CASSANDRA_LOCAL_DATACENTER:datacenter1}
+    port: ${SPRING_CASSANDRA_PORT:9042}
 
 server:
   port: 2000
+
+# URL Shortener Configuration
+shortie:
+  base-url: ${SHORTIE_BASE_URL:http://localhost:2000}
 ```
+
+### Environment Variables
+- `SHORTIE_BASE_URL`: Base URL for shortened links (default: http://localhost:2000)
+- `SPRING_CASSANDRA_CONTACT_POINTS`: Cassandra contact points
+- `SPRING_CASSANDRA_KEYSPACE_NAME`: Cassandra keyspace name
+- `SPRING_CASSANDRA_LOCAL_DATACENTER`: Cassandra datacenter
+
+### Domain Configuration Examples
+```bash
+# Development (localhost)
+SHORTIE_BASE_URL=http://localhost:2000
+
+# Free hosting options (you need to deploy your app to these first)
+SHORTIE_BASE_URL=https://yourusername.github.io        # GitHub Pages
+SHORTIE_BASE_URL=https://your-app.netlify.app          # Netlify
+SHORTIE_BASE_URL=https://your-app.railway.app          # Railway
+SHORTIE_BASE_URL=https://your-app.herokuapp.com        # Heroku
+
+# Custom domain (only if you own the domain)
+SHORTIE_BASE_URL=https://short.yourdomain.com          # Your own domain
+```
+
+**⚠️ Important**: Only use domains you own or have deployed your app to. Using domains you don't control will create broken links.
 
 ### Docker Compose Services
 - **cassandra**: Apache Cassandra 5.0 with health checks
@@ -152,16 +167,37 @@ server:
 
 ### Test URL Shortening
 ```bash
+# Start with default localhost configuration
+docker-compose up -d
+
 # Shorten a URL
 curl -X POST http://localhost:2000/api/url/shorten \
   -H "Content-Type: application/json" \
   -d '{"originalUrl": "https://www.google.com"}'
 
+# Response will show: "shortenedUrl": "http://localhost:2000/ABC123"
+
 # Test redirect
-curl -I http://localhost:2000/{shortCode}
+curl -I http://localhost:2000/ABC123
 
 # Get URL info
-curl http://localhost:2000/api/url/info/{shortCode}
+curl http://localhost:2000/api/url/info/ABC123
+```
+
+### Test with Custom Base URL
+```bash
+# Stop current containers
+docker-compose down
+
+# Start with custom base URL (for testing purposes)
+SHORTIE_BASE_URL=http://localhost:2000 docker-compose up -d
+
+# Test the API - shortened URLs will use the custom base URL
+curl -X POST http://localhost:2000/api/url/shorten \
+  -H "Content-Type: application/json" \
+  -d '{"originalUrl": "https://www.github.com"}'
+
+# Response will show: "shortenedUrl": "http://localhost:2000/DEF456"
 ```
 
 ### Database Verification
@@ -260,6 +296,51 @@ docker exec -it cassandra cqlsh -e "describe keyspaces"
 
 # Monitor performance
 docker exec -it cassandra nodetool tpstats
+```
+
+## 🚀 Deployment Options
+
+### Free Hosting Services
+
+#### **Railway (Recommended)**
+```bash
+# 1. Push your code to GitHub
+git push origin main
+
+# 2. Connect Railway to your GitHub repo
+# 3. Set environment variables in Railway dashboard:
+#    - SHORTIE_BASE_URL=https://your-app.railway.app
+#    - SPRING_CASSANDRA_CONTACT_POINTS=your-cassandra-host:9042
+#    - SPRING_CASSANDRA_KEYSPACE_NAME=urlshortener
+#    - SPRING_CASSANDRA_LOCAL_DATACENTER=datacenter1
+```
+
+#### **Heroku**
+```bash
+# 1. Create Procfile
+echo "web: java -jar target/shortie-0.0.1-SNAPSHOT.jar" > Procfile
+
+# 2. Deploy
+git push heroku main
+
+# 3. Set environment variables
+heroku config:set SHORTIE_BASE_URL=https://your-app.herokuapp.com
+```
+
+#### **DigitalOcean App Platform**
+```bash
+# 1. Connect GitHub repository
+# 2. Set environment variables in dashboard
+# 3. Deploy automatically on git push
+```
+
+### Custom Domain Setup
+```bash
+# 1. Buy a domain (e.g., myshorturl.com)
+# 2. Deploy your app to hosting service
+# 3. Configure DNS to point to your app
+# 4. Set environment variable:
+SHORTIE_BASE_URL=https://myshorturl.com
 ```
 
 ## 🚀 Production Considerations
