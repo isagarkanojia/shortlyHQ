@@ -26,7 +26,7 @@ public class UrlShortenerService {
     private String baseUrl;
     
     private static final String CACHE_PREFIX = "url:";
-    private static final int CACHE_TTL_MINUTES = 10;
+    private static final int CACHE_TTL_MINUTES = 60;
     
     private static final String CHARACTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
     private static final int SHORT_CODE_LENGTH = 7; // Increased to 7 for better collision resistance

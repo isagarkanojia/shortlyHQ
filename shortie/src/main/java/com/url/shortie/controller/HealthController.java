@@ -21,7 +21,7 @@ public class HealthController {
     private UrlRepository urlRepository;
 
     @Autowired
-    private RedisTemplate<String, Object> redisTemplate;
+    private RedisTemplate<String, String> redisTemplate;
 
     @GetMapping
     public ResponseEntity<Map<String, Object>> health() {
@@ -74,7 +74,7 @@ public class HealthController {
             String testValue = "health-check";
             
             redisTemplate.opsForValue().set(testKey, testValue, 10, TimeUnit.SECONDS);
-            String retrievedValue = (String) redisTemplate.opsForValue().get(testKey);
+            String retrievedValue = redisTemplate.opsForValue().get(testKey);
             
             if (testValue.equals(retrievedValue)) {
                 response.put("status", "UP");
@@ -139,7 +139,7 @@ public class HealthController {
             String testValue = "comprehensive-health-check";
             
             redisTemplate.opsForValue().set(testKey, testValue, 10, TimeUnit.SECONDS);
-            String retrievedValue = (String) redisTemplate.opsForValue().get(testKey);
+            String retrievedValue = redisTemplate.opsForValue().get(testKey);
             
             if (testValue.equals(retrievedValue)) {
                 components.put("cache", Map.of(

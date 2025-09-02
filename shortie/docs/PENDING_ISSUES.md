@@ -2,16 +2,16 @@
 
 ## 🐛 **Current Issues**
 
-### 1. **Redis TTL Not Working**
+### 1. **Redis TTL Not Working** ✅ **FIXED**
 - **Issue**: Cache entries have TTL = -1 (no expiration)
 - **Expected**: Cache entries should expire after 1 hour (60 minutes)
-- **Current Code**: `CACHE_TTL_MINUTES = 60` is set but not applied
-- **Impact**: Cache entries stay in Redis indefinitely
-- **Priority**: Medium
-- **Investigation Needed**: 
-  - Check if Spring is using a different Redis template
-  - Verify Redis configuration conflicts
-  - Test TTL with different Redis operations
+- **Root Cause**: Multiple RedisTemplate beans causing configuration conflicts
+- **Solution Applied**: 
+  - Added `@Primary` annotation to custom RedisTemplate
+  - Fixed HealthController to use `RedisTemplate<String, String>`
+  - Updated TTL from 10 to 60 minutes
+- **Status**: ✅ **RESOLVED** - TTL now working correctly (3595 seconds ≈ 60 minutes)
+- **Verification**: Tested with Redis CLI - `TTL "url:KFNKNGO"` returns 3595 seconds
 
 ### 2. **Invalid URL Handling Test Failing**
 - **Issue**: Test expects error for invalid URLs, but API accepts them
@@ -33,10 +33,11 @@
 
 ## 🔧 **Technical Debt**
 
-### 1. **Redis Configuration**
+### 1. **Redis Configuration** ✅ **FIXED**
 - **Issue**: Potential conflict between custom and default Redis templates
-- **Investigation**: Check if Spring is using multiple Redis configurations
-- **Solution**: Ensure single, consistent Redis template configuration
+- **Root Cause**: Spring Boot auto-configuring default `RedisTemplate<String, Object>` alongside custom `RedisTemplate<String, String>`
+- **Solution Applied**: Added `@Primary` annotation to custom RedisTemplate to make it the primary bean
+- **Status**: ✅ **RESOLVED** - Single, consistent Redis template configuration
 
 ### 2. **Cache Key Format**
 - **Current**: `urls::{shortCode}` (unexpected format)
