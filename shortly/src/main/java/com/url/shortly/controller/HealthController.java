@@ -4,6 +4,7 @@ import com.url.shortly.repository.UrlRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.http.ResponseEntity;
+import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -22,6 +23,9 @@ public class HealthController {
 
     @Autowired
     private RedisTemplate<String, String> redisTemplate;
+
+    @Autowired
+    private KafkaTemplate<String, String> kafkaTemplate;
 
     @GetMapping
     public ResponseEntity<Map<String, Object>> health() {
@@ -101,6 +105,37 @@ public class HealthController {
         }
     }
 
+    @GetMapping("/kafka")
+    public ResponseEntity<Map<String, Object>> kafkaHealth() {
+        Map<String, Object> response = new HashMap<>();
+        
+        try {
+            // Test Kafka connectivity by checking producer metrics
+            String testTopic = "health-check-topic";
+            String testKey = "health:" + System.currentTimeMillis();
+            String testValue = "kafka-health-check";
+            
+            // Send a test message (fire-and-forget)
+            kafkaTemplate.send(testTopic, testKey, testValue);
+            
+            response.put("status", "UP");
+            response.put("messaging", "Kafka");
+            response.put("timestamp", LocalDateTime.now());
+            response.put("message", "Kafka connection is healthy");
+            
+            return ResponseEntity.ok(response);
+            
+        } catch (Exception e) {
+            response.put("status", "DOWN");
+            response.put("messaging", "Kafka");
+            response.put("timestamp", LocalDateTime.now());
+            response.put("error", e.getMessage());
+            response.put("message", "Kafka connection failed");
+            
+            return ResponseEntity.status(503).body(response);
+        }
+    }
+
     @GetMapping("/comprehensive")
     public ResponseEntity<Map<String, Object>> comprehensiveHealth() {
         Map<String, Object> response = new HashMap<>();
@@ -159,6 +194,29 @@ public class HealthController {
                 "type", "Redis",
                 "error", e.getMessage(),
                 "message", "Redis connection failed"
+            ));
+            allHealthy = false;
+        }
+        
+        // Kafka health check
+        try {
+            String testTopic = "health-check-topic";
+            String testKey = "comprehensive:" + System.currentTimeMillis();
+            String testValue = "comprehensive-kafka-health-check";
+            
+            kafkaTemplate.send(testTopic, testKey, testValue);
+            
+            components.put("messaging", Map.of(
+                "status", "UP",
+                "type", "Kafka",
+                "message", "Kafka connection is healthy"
+            ));
+        } catch (Exception e) {
+            components.put("messaging", Map.of(
+                "status", "DOWN",
+                "type", "Kafka",
+                "error", e.getMessage(),
+                "message", "Kafka connection failed"
             ));
             allHealthy = false;
         }

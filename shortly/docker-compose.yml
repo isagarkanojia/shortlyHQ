@@ -51,6 +51,8 @@ services:
       - SPRING_DATA_REDIS_HOST=redis
       - SPRING_DATA_REDIS_PORT=6379
       - SHORTLY_BASE_URL=${SHORTLY_BASE_URL:-http://localhost:2000}
+      - SPRING_KAFKA_BOOTSTRAP_SERVERS=host.docker.internal:9092
+      - SHORTLY_ANALYTICS_TOPIC=click_events
     networks:
       - app-network
 
