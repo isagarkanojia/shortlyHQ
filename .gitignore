@@ -1,0 +1,236 @@
+# IntelliJ IDEA
+.idea/
+*.iws
+*.iml
+*.ipr
+.idea_modules/
+
+# Build files
+target/
+build/
+*.class
+*.jar
+*.war
+*.ear
+*.zip
+*.tar.gz
+*.log
+
+# Dependency directories
+node_modules/
+lib/
+
+# Environment files
+.env
+*.env
+
+# Logs
+logs/
+*.log
+
+# System Files
+.DS_Store
+Thumbs.db
+
+# Kafka data directories
+kafka-logs/
+zookeeper/
+
+# IDE specific files
+.vscode/
+*.swp
+*.swo
+*~
+
+# Local development
+local.properties
+
+# Maven
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.jar
+
+# Gradle
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+# VS Code
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# MacOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Linux
+*~
+.fuse_hidden*
+.directory
+.Trash-*
+.nfs*
+
+# Database
+*.db
+*.sql
+*.sqlite
+
+# Maven wrapper
+!mvnw
+!mvnw.cmd
+
+# Spring Boot
+!mvnw
+!mvnw.cmd
+!gradlew
+!gradlew.bat
+HELP.md
+
+# Spring Boot Actuator
+heapdump.hprof
+
+# Spring Boot specific
+spring-boot-devtools.properties
+
+# Application specific
+shortly/target/
+
+# Kafka
+data/
+logs/
+
+# Local configuration
+application-local.yml
+application-local.properties
+
+# Logs
+logs/
+*.log
+
+# Virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
+hs_err_pid*
+
+# IDE specific files and directories
+.idea/
+*.iws
+*.iml
+*.ipr
+.idea_modules/
+
+# Eclipse specific files and directories
+.classpath
+.project
+.settings/
+
+# NetBeans specific files and directories
+.nbattrs/
+.nb-gradle/
+
+# Visual Studio Code specific files and directories
+.vscode/
+
+# OS specific files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Application specific
+*.log
+logs/
+
+# Maven
+target/
+
+# Gradle
+build/
+.gradle/
+
+# IntelliJ IDEA
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+
+# Eclipse
+.classpath
+.project
+.settings/
+bin/
+
+# NetBeans
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+
+# VS Code
+.vscode/
+
+# Package Files
+*.jar
+*.war
+*.nar
+*.ear
+*.zip
+*.tar.gz
+*.rar
+
+# virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
+hs_err_pid*
+
+# Maven wrapper
+!mvnw
+!mvnw.cmd
+
+# Gradle wrapper
+gradle/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Spring Boot
+!mvnw
+!mvnw.cmd
+!gradlew
+!gradlew.bat
+HELP.md
+
+# Spring Boot Actuator
+heapdump.hprof
+
+# Spring Boot specific
+spring-boot-devtools.properties
+
+# Application specific
+shortly/target/
+
+# Kafka
+data/
+logs/
+
+# Local configuration
+application-local.yml
+application-local.properties
