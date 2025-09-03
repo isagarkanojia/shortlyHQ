@@ -1,0 +1,25 @@
+meta {
+  name: post
+  type: http
+  seq: 1
+}
+
+post {
+  url: http://localhost:2000/api/url/shorten
+  body: json
+  auth: inherit
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "originalUrl": "https://www.google.com"
+  }
+}
+
+settings {
+  encodeUrl: false
+}
