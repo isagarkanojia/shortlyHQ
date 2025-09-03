@@ -119,29 +119,6 @@ services:
     depends_on: [kafka]
 ```
 
-### ClickHouse
-```yaml
-# docker-compose.clickhouse.yml
-version: '3.8'
-services:
-  clickhouse:
-    image: clickhouse/clickhouse-server:24.3
-    ulimits:
-      nofile:
-        soft: 262144
-        hard: 262144
-    ports:
-      - "8123:8123"  # HTTP
-      - "9000:9000"  # Native
-    environment:
-      CLICKHOUSE_DB: analytics
-      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: 1
-    volumes:
-      - ch-data:/var/lib/clickhouse
-volumes:
-  ch-data:
-```
-
 ## Service Integrations
 
 ### Short URL Service → Kafka (Producer)
@@ -245,9 +222,9 @@ GROUP BY device_type;
 - Restrict ClickHouse access (users/quotas/allow-list).
 
 ## Local Developer Workflow
-1. Start infra: `docker-compose -f docker-compose.kafka.yml up -d && docker-compose -f docker-compose.clickhouse.yml up -d`
-2. Create schema: run the SQL above against `http://localhost:8123` (UI or `clickhouse-client`).
-3. Start services: Short URL app (producer) and Analytics Consumer.
+1. Start Kafka: `docker-compose -f docker-compose.kafka.yml up -d`
+2. Start Analytics stack (ClickHouse + Consumer): `docker-compose -f docker-compose.analytics.yml up -d`
+3. Start the Short URL service: `cd shortly && docker-compose up -d`
 4. Test: hit a short URL; verify events in Kafka UI and rows in ClickHouse.
 
 ## Task Breakdown (Checklist)

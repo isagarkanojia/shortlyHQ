@@ -48,6 +48,8 @@ services:
       - SPRING_CASSANDRA_KEYSPACE_NAME=urlshortener
       - SPRING_CASSANDRA_LOCAL_DATACENTER=datacenter1
       - SPRING_CASSANDRA_PORT=9042
+      - LOGGING_LEVEL_ROOT=DEBUG
+      - JAVA_OPTS=-Dlogging.level.org.springframework=DEBUG -Dlogging.level.com.datastax.oss.driver=DEBUG
       - SPRING_DATA_REDIS_HOST=redis
       - SPRING_DATA_REDIS_PORT=6379
       - SHORTLY_BASE_URL=${SHORTLY_BASE_URL:-http://localhost:2000}

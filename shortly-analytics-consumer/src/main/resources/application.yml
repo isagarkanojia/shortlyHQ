@@ -1,0 +1,38 @@
+server:
+  port: 6000
+
+spring:
+  application:
+    name: shortly-analytics-consumer
+  kafka:
+    bootstrap-servers: ${SPRING_KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: shortly-analytics
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      max-poll-records: 100
+      properties:
+        session.timeout.ms: 30000
+        heartbeat.interval.ms: 3000
+  # ClickHouse Configuration
+  datasource:
+    url: ${CLICKHOUSE_URL:jdbc:ch://clickhouse:8123/default?connect_timeout=5000&socket_timeout=30000&keepAliveTimeout=30000&retry_timeout=30000}
+    username: ${CLICKHOUSE_USERNAME:default}
+    password: ${CLICKHOUSE_PASSWORD:}
+    driver-class-name: com.clickhouse.jdbc.ClickHouseDriver
+    hikari:
+      connection-timeout: 10000
+      maximum-pool-size: 5
+
+# Analytics Configuration
+analytics:
+  topic: ${ANALYTICS_TOPIC:click_events}
+
+# Logging
+logging:
+  level:
+    com.url.shortly.analytics.consumer: DEBUG
+    org.springframework.kafka: INFO
+    com.clickhouse: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
