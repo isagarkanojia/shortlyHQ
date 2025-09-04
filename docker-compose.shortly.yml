@@ -1,22 +1,28 @@
 services:
   cassandra:
-    image: cassandra:5.0
+    image: cassandra:4.0
     container_name: cassandra
+    platform: linux/arm64
     ports:
       - "9042:9042"
     environment:
       - CASSANDRA_CLUSTER_NAME=urlshortener
       - CASSANDRA_DC=datacenter1
       - CASSANDRA_RACK=rack1
+      - CASSANDRA_ENDPOINT_SNITCH=SimpleSnitch
+      - JVM_OPTS=-Xms512M -Xmx1G
     volumes:
       - cassandra_data:/var/lib/cassandra
     networks:
       - app-network
     healthcheck:
-      test: ["CMD-SHELL", "cqlsh -e 'describe keyspaces' || exit 1"]
+      test: ["CMD", "cqlsh", "-e", "DESCRIBE KEYSPACES"]
       interval: 30s
       timeout: 10s
       retries: 5
+    mem_limit: 1.5G
+    cpus: 1.5
+    mem_reservation: 1G
 
   redis:
     image: redis:7-alpine
