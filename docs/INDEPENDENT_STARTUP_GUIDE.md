@@ -36,8 +36,7 @@ docker-compose -f docker-compose.kafka.yml up -d
 ### Command
 ```bash
 # From the project root directory
-cd shortly
-docker-compose up -d
+docker-compose -f docker-compose.shortly.yml up -d
 ```
 
 ### Verification
